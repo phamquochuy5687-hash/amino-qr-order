@@ -1,0 +1,3 @@
+# Chỉ cần dùng khi deploy lên Cloud với PostgreSQL (Neon / Supabase / Render).
+# Khi chạy tại máy tính Windows bằng SQLite nội bộ, không cần cài thư viện nào.
+psycopg[binary]>=3.1,<4

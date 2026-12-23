@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMINO - Hệ thống QR Order tại bàn</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/icon.svg" class="brand-logo" alt="Logo" />
+        <div>
+          <div class="brand-title" id="shopName">AMINO</div>
+          <div class="brand-sub" id="shopSub">Sữa hạt - Cà phê - Matcha - Cacao</div>
+        </div>
+      </div>
+      <a href="/admin" class="btn btn-primary btn-sm">🔐 Trang Chủ Quán / POS</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 780px;">
+    <div class="card" style="margin-bottom: 16px;">
+      <h2 style="margin: 0 0 6px;">Chọn bàn để xem Menu gọi món</h2>
+      <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 14px;">
+        Thông thường khách hàng sẽ quét mã QR đặt trên bàn để vào thẳng bàn đó. Bạn cũng có thể chọn nhanh một bàn bên dưới để dùng thử ngay:
+      </p>
+      <div id="tablesPickGrid" class="tables-grid"></div>
+    </div>
+
+    <div class="card" style="background: var(--primary-soft); border-color: #f3d4b5;">
+      <h3 style="margin: 0 0 8px;">Hướng dẫn nhanh cho Chủ quán</h3>
+      <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7;">
+        <li>Bấm <strong>Trang Chủ Quán / POS</strong> (mã PIN mặc định: <code>1234</code>) để nhận đơn, nghe chuông báo, cài đặt tài khoản VietQR và in mã QR dán lên từng bàn.</li>
+        <li>Vào mục <strong>Cài đặt → Thông báo về Điện thoại</strong> để bật nhận tin nhắn báo đơn ngay trên điện thoại qua <strong>Telegram</strong> hoặc ứng dụng <strong>ntfy</strong> (0 đồng).</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="/static/js/common.js"></script>
+  <script>
+    (async function init() {
+      try {
+        const data = await apiFetch('/api/public/bootstrap');
+        document.getElementById('shopName').textContent = data.settings.shop_name || 'Quán Cafe QR';
+        document.getElementById('shopSub').textContent = data.settings.shop_subtitle || 'Quét mã để gọi món';
+        const grid = document.getElementById('tablesPickGrid');
+        grid.innerHTML = data.tables.map(t => {
+          const st = t.status === 'paying'
+            ? '<span class="badge badge-danger">Gọi tính tiền</span>'
+            : t.status === 'occupied'
+            ? '<span class="badge badge-warning">Đang có khách</span>'
+            : '<span class="badge badge-success">Bàn trống</span>';
+          return `
+            <a href="/order?table=${encodeURIComponent(t.code)}" class="table-card ${t.status}">
+              <div>
+                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(t.area)}</div>
+                <div style="font-size:18px; font-weight:800; margin-top:2px;">${escapeHtml(t.name)}</div>
+              </div>
+              <div style="margin-top:10px;">${st}</div>
+            </a>
+          `;
+        }).join('');
+      } catch (e) {
+        showToast('Không tải được danh sách bàn: ' + e.message, 'error');
+      }
+    })();
+  </script>
+</body>
+</html>

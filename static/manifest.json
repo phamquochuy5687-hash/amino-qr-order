@@ -1,0 +1,16 @@
+{
+  "name": "AMINO - QR Order & POS",
+  "short_name": "AMINO POS",
+  "description": "Hệ thống gọi món QR tại bàn và quản lý thu ngân quán AMINO",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#f8faf6",
+  "theme_color": "#4f6f46",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thực đơn gọi món QR</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/icon.svg" class="brand-logo" alt="Logo" />
+        <div>
+          <div class="brand-title" id="shopName">Đang tải quán...</div>
+          <div class="brand-sub" id="shopSubtitle">Menu QR tại bàn</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm hidden" id="wifiBtn" onclick="openWifiModal()">📶 Wi-Fi</button>
+    </div>
+  </header>
+
+  <main class="order-shell" id="orderApp">
+    <div id="invalidTableBox" class="container hidden">
+      <div class="card" style="text-align:center; padding:28px 18px;">
+        <div style="font-size:44px; margin-bottom:8px;">🪑</div>
+        <h2 style="margin:0 0 8px;">Chưa xác định được bàn</h2>
+        <p style="color:var(--text-muted); margin:0 0 16px;">Vui lòng quét đúng mã QR trên bàn hoặc chọn bàn bên dưới.</p>
+        <a href="/" class="btn btn-primary">Chọn bàn ngay</a>
+      </div>
+    </div>
+
+    <div id="mainContent" class="hidden">
+      <div class="table-banner">
+        <div>
+          <div style="font-size:12px; opacity:0.9;">Bạn đang ngồi tại</div>
+          <div style="font-size:21px; font-weight:800;" id="tableNameLabel">Bàn --</div>
+          <div style="font-size:12px; opacity:0.85;" id="tableAreaLabel"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; opacity:0.9;">Tạm tính bàn</div>
+          <div style="font-size:20px; font-weight:800;" id="bannerTotal">0đ</div>
+        </div>
+      </div>
+
+      <div class="table-banner-actions">
+        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openStaffModal()">🙋 Gọi nhân viên</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openBillModal()">🧾 Xem bill & Tính tiền</button>
+      </div>
+
+      <div id="liveOrderCard" class="hidden" style="margin: 0 14px 12px;">
+        <div class="card" style="padding: 12px 14px; background: var(--success-soft); border-color: #99f6e4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:700; color:var(--success); font-size:14px;">✅ Bàn đang có đơn phục vụ</div>
+              <div style="font-size:12.5px; color:var(--text-muted);" id="liveOrderSummary">Đang cập nhật...</div>
+            </div>
+            <button class="btn btn-success btn-sm" onclick="openBillModal()">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 0 14px 8px;">
+        <input type="search" id="menuSearchInput" class="input" placeholder="🔍 Tìm món (trà sữa, cà phê, matcha...)" oninput="renderMenu()" />
+      </div>
+
+      <div class="category-pills" id="categoryPills"></div>
+      <div class="menu-list" id="menuList"></div>
+    </div>
+  </main>
+
+  <div class="sticky-cart-bar hidden" id="stickyCartBar">
+    <div class="sticky-cart-inner">
+      <button class="btn btn-primary btn-lg btn-block" onclick="openCartModal()">
+        <span>🛒 Giỏ hàng (<span id="cartCount">0</span> món)</span>
+        <span style="margin-left:auto; font-weight:800;" id="cartTotalLabel">0đ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Tùy chọn món -->
+  <div class="modal-backdrop hidden" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="itemModalTitle">Chi tiết món</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeModal('itemModal')">✕</button>
+      </div>
+      <div id="itemModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Giỏ hàng -->
+  <div class="modal-backdrop hidden" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🛒 Món đã chọn (chưa gửi)</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Hóa đơn bàn & Tính tiền -->
+  <div class="modal-backdrop hidden" id="billModal" onclick="if(event.target===this) closeModal('billModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🧾 Hóa đơn bàn & Thanh toán</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeModal('billModal')">✕</button>
+      </div>
+      <div id="billModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Gọi nhân viên -->
+  <div class="modal-backdrop hidden" id="staffModal" onclick="if(event.target===this) closeModal('staffModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🙋 Gọi nhân viên hỗ trợ</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeModal('staffModal')">✕</button>
+      </div>
+      <div class="chip-grid" style="margin-bottom:12px;">
+        <button class="choice-chip" onclick="sendStaffRequest('Xin thêm đá')">🧊 Xin thêm đá</button>
+        <button class="choice-chip" onclick="sendStaffRequest('Xin khăn giấy / ống hút')">🧻 Khăn giấy / Ống hút</button>
+        <button class="choice-chip" onclick="sendStaffRequest('Xin thêm nước lọc')">💧 Xin nước lọc</button>
+        <button class="choice-chip" onclick="sendStaffRequest('Cần dọn bàn')">🧹 Dọn bàn</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hoặc nhập yêu cầu khác</label>
+        <input type="text" id="staffNoteInput" class="input" placeholder="Ví dụ: Cho mình xin mật khẩu wifi..." />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="sendStaffRequest(document.getElementById('staffNoteInput').value)">
+        Gửi yêu cầu tới quầy
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Wi-Fi -->
+  <div class="modal-backdrop hidden" id="wifiModal" onclick="if(event.target===this) closeModal('wifiModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">📶 Thông tin Wi-Fi quán</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeModal('wifiModal')">✕</button>
+      </div>
+      <div id="wifiModalBody" style="text-align:center; padding:10px 0;"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/order.js"></script>
+</body>
+</html>
